@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ລະບົບ POS ສຸດລ້ຳ - ເວີເຊັນພາສາລາວ</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700;900&display=swap');
+        
+        :root {
+            --primary: #000000; --success: #34a853; --danger: #ea4335;
+            --bg: #f0f2f5; --card: #ffffff; --text: #202124; --header-bg: #ffffff;
+            --border: #ddd; --cart-bg: #f8f9fa; --search-bg: #ffffff;
+            --input-bg: #ffffff;
+        }
+
+        /* Dark Mode CSS - ບັງຄັບປ່ຽນທຸກພາກສ່ວນ */
+        [data-theme="dark"] {
+            --bg: #121212; --card: #1e1e1e; --text: #e0e0e0; --header-bg: #2d2d2d;
+            --border: #444; --cart-bg: #2d2d2d; --search-bg: #3d3d3d;
+            --input-bg: #3d3d3d;
+        }
+
+        body { margin: 0; font-family: 'Kanit', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; transition: 0.3s; }
+        .screen { width: 100vw; height: 100vh; display: flex; flex-direction: column; padding-bottom: 40px; }
+
+        .main-header { background: var(--header-bg); padding: 10px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 10; border-bottom: 1px solid var(--border); }
+        .creator-name { font-size: 14px; color: var(--primary); font-weight: bold; }
+
+        .search-container { padding: 10px 20px; background: var(--header-bg); border-bottom: 1px solid var(--border); }
+        .search-input { width: 100%; padding: 12px 20px; border-radius: 15px; border: 1px solid var(--border); background: var(--search-bg); color: var(--text); font-size: 16px; outline: none; box-sizing: border-box; }
+
+        .table-grid { display: grid; gap: 20px; padding: 25px; overflow-y: auto; flex: 1; }
+        
+        .table-btn { 
+            width: 100%; aspect-ratio: 1/1; border-radius: 30px; background: var(--card); border: 1px solid var(--border); 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.3s; color: var(--text);
+            position: relative; overflow: hidden;
+        }
+        .table-btn:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(26, 115, 232, 0.3); border-color: var(--primary); }
+        .table-btn.active { background: var(--success) !important; color: white; border: none; }
+
+        .pos-layout { display: flex; flex: 1; overflow: hidden; }
+        .menu-container { flex: 7; display: flex; flex-direction: column; }
+        .menu-area { flex: 1; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; overflow-y: auto; align-content: start; }
+        .cart-area { flex: 3; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; }
+
+        .food-card { background: var(--card); border-radius: 20px; overflow: hidden; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid var(--border); transition: 0.3s; position: relative; }
+        .food-card:hover { transform: scale(1.03); }
+        .food-img { width: 100%; height: 120px; object-fit: cover; background: #333; }
+        .food-info { padding: 12px; text-align: center; }
+        
+        .food-actions { position: absolute; top: 5px; right: 5px; display: flex; gap: 5px; z-index: 5; }
+        .action-btn { border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+        .del-food-btn { background: var(--danger); }
+        .edit-food-btn { background: #fbbc04; }
+
+        .cart-item { background: var(--cart-bg); border-radius: 15px; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); }
+        .theme-btn { font-size: 24px; background: none; border: none; cursor: pointer; color: var(--text); }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-window { background: var(--card); color: var(--text); width: 90%; max-width: 450px; padding: 30px; border-radius: 35px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        
+        .food-modal-content input {
+            width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 15px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); outline: none; box-sizing: border-box;
+        }
+
+        .pay-summary-box { background: var(--cart-bg); padding: 15px; border-radius: 20px; margin-bottom: 15px; text-align: center; border: 1px solid var(--border); }
+        .cash-input-wrapper { position: relative; display: flex; align-items: center; margin-bottom: 15px; }
+        .input-pay-main { width: 100%; padding: 15px 100px 15px 20px; font-size: 40px; font-weight: bold; border-radius: 20px; border: 3px solid var(--primary); background: var(--bg); color: var(--text); text-align: right; outline: none; }
+        .cash-suffix { position: absolute; right: 20px; font-size: 40px; font-weight: bold; color: #888; pointer-events: none; }
+        
+        .change-box { background: #e8f5e9; padding: 20px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        [data-theme="dark"] .change-box { background: #1b3320; }
+        #change-display { font-size: 38px; font-weight: 900; color: var(--success); }
+
+        #confirm-pay-btn:not(:disabled) { box-shadow: 0 0 20px rgba(52, 168, 83, 0.6); animation: glow 1.5s infinite alternate; }
+        @keyframes glow { from { box-shadow: 0 0 10px rgba(52, 168, 83, 0.4); } to { box-shadow: 0 0 25px rgba(52, 168, 83, 0.8); } }
+
+        .main-footer { position: fixed; bottom: 0; width: 100%; background: #000; color: #888; text-align: center; padding: 8px 0; font-size: 13px; z-index: 100; border-top: 1px solid var(--primary); }
+    </style>
+</head>
+<body onkeydown="handleKeyboard(event)">
+
+    <div id="table-screen" class="screen">
+        <header class="main-header">
+            <div><h2 style="margin:0;">🏠 ຜັງໂຕ໊ະໃນຮ້ານ</h2><span class="creator-name">By ohday sisomephone</span></div>
+            <div style="display:flex; gap:15px; align-items: center;">
+                <button onclick="toggleTheme()" class="theme-btn" id="theme-icon">🌙</button>
+                <button onclick="openSettings()" title="ຕັ້ງຄ່າ" style="font-size:24px; background:none; border:none; cursor:pointer; color:var(--text);">⚙️</button>
+                <button onclick="removeTable()" style="font-size:24px; background:none; border:none; cursor:pointer; color:var(--danger);">➖</button>
+                <button onclick="addTable()" style="font-size:24px; background:none; border:none; cursor:pointer; color:var(--success);">➕</button>
+            </div>
+        </header>
+        <div class="table-grid" id="table-grid"></div>
+    </div>
+
+    <div id="pos-screen" class="screen" style="display:none;">
+        <header class="main-header">
+            <button onclick="goHome()" style="padding:10px 15px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer;">⬅ ກັບຄືນ (Esc)</button>
+            <h2 id="pos-title" style="margin:0;"></h2>
+            <button onclick="openAddFood()" style="padding:10px 15px; border-radius:12px; border:none; background:var(--primary); color:white; cursor:pointer;">➕ ເພີ່ມເມນູ</button>
+        </header>
+        <div class="pos-layout">
+            <div class="menu-container">
+                <div class="search-container"><input type="text" id="food-search" class="search-input" placeholder="🔍 ຄົ້ນຫາເມນູອາຫານ..." oninput="renderMenu()"></div>
+                <div class="menu-area" id="menu-area"></div>
+            </div>
+            <div class="cart-area">
+                <h3 style="margin:0 0 15px 0;">🛒 ລາຍການສັ່ງຊື້</h3>
+                <div id="cart-list" style="flex:1; overflow-y:auto;"></div>
+                <div style="padding:15px; background:rgba(26, 115, 232, 0.1); border-radius:20px; border:1px solid var(--primary); text-align:right;">
+                    <small>ລວມທັງໝົດ</small>
+                    <h1 id="total-display" style="margin:0; color:var(--primary);">0 ₭</h1>
+                </div>
+                <button onclick="openPay()" style="width:100%; padding:20px; border-radius:20px; border:none; background:var(--primary); color:white; font-size:1.4rem; cursor:pointer; font-weight:bold; margin-top:10px;">💳 ເຊັກບິນ (Enter)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pay-modal" class="modal-overlay"><div class="modal-window">
+        <h2 style="text-align:center; margin-bottom:15px;">🧾 ຊຳລະເງິນ</h2>
+        <div class="pay-summary-box"><span style="color:#888;">ຍອດລວມທີ່ຕ້ອງຈ່າຍ</span><div style="color:var(--danger); font-size:32px; font-weight:bold;"><span id="pay-total-val">0</span> ₭</div></div>
+        <div class="cash-input-wrapper"><input type="number" id="pay-input" class="input-pay-main" placeholder="0" oninput="calcChange()"><span class="cash-suffix">,000</span></div>
+        <div class="change-box"><b>ເງິນທອນ:</b><span id="change-display">0 ₭</span></div>
+        <button id="confirm-pay-btn" onclick="finalizePay()" disabled style="width:100%; padding:20px; border-radius:20px; border:none; background:var(--success); color:white; font-size:1.5rem; font-weight:bold; opacity:0.5; cursor:pointer;">✅ ຢືນຢັນ (Enter)</button>
+        <button onclick="closeModals()" style="width:100%; padding:10px; border:none; background:none; color:#888; cursor:pointer; margin-top:10px;">ຍົກເລີກ (Esc)</button>
+    </div></div>
+
+    <div id="food-modal" class="modal-overlay"><div class="modal-window">
+        <div class="food-modal-content">
+            <h2 id="food-modal-title" style="margin-bottom:20px;">➕ ເພີ່ມເມນູອາຫານ</h2>
+            <input type="hidden" id="edit-food-id">
+            <input type="text" id="in-food-name" placeholder="ຊື່ລາຍການອາຫານ">
+            <input type="number" id="in-food-price" placeholder="ລາຄາ (ກີບ)">
+            <input type="text" id="in-food-img" placeholder="ລິ້ງຮູບພາບ (URL)">
+            <div style="display:flex; gap:10px; width:100%;">
+                <button id="btn-save-food" onclick="saveFood()" style="flex:2; padding:15px; background:var(--success); color:white; border:none; border-radius:15px; font-weight:bold; cursor:pointer;">✅ ບັນທຶກ (Enter)</button>
+                <button onclick="closeModals()" style="flex:1; padding:15px; background:#555; color:white; border:none; border-radius:15px; cursor:pointer;">ຍົກເລີກ</button>
+            </div>
+        </div>
+    </div></div>
+
+    <div id="settings-modal" class="modal-overlay"><div class="modal-window">
+        <h2>⚙️ ຕັ້ງຄ່າ</h2>
+        <p>ຈຳນວນຖັນ: <input type="range" id="set-cols" min="1" max="10" value="5" oninput="init()"></p>
+        <p>ຂະໜາດ: <input type="range" id="set-size" min="40" max="150" value="60" oninput="init()"></p>
+        <button onclick="closeModals()" style="width:100%; padding:15px; background:var(--primary); color:white; border:none; border-radius:15px;">ຕົກລົງ</button>
+    </div></div>
+
+    <footer class="main-footer">© 2026 ພັດທະນາໂດຍ: ohday sisomephone/ ໂອເດ ສີສົມພອນ</footer>
+
+    <script>
+        let tables = {}; let activeTbl = null; let tableCount = 10;
+        let menuData = [
+            { id: 1, name: 'ເບຍລາວ', price: 25000, img: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?q=80&w=200' },
+            { id: 2, name: 'ນ້ຳດື່ມ', price: 7000, img: 'https://images.unsplash.com/photo-1548964856-ac52214d51e5?q=80&w=200' }
+        ];
+
+        // ປັບປຸງ Dark Mode Function
+        function toggleTheme() {
+            const isDark = document.body.hasAttribute('data-theme');
+            const icon = document.getElementById('theme-icon');
+            if (isDark) {
+                document.body.removeAttribute('data-theme');
+                icon.innerText = "🌙";
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+                icon.innerText = "☀️";
+            }
+        }
+
+        // ລະບົບ Keyboard
+        function handleKeyboard(e) {
+            if (e.key === "Escape") {
+                const openModal = document.querySelector('.modal-overlay[style*="display: flex"]');
+                if (openModal) closeModals();
+                else if (document.getElementById('pos-screen').style.display === 'flex') goHome();
+            }
+            if (e.key === "Enter") {
+                const payModal = document.getElementById('pay-modal');
+                const foodModal = document.getElementById('food-modal');
+                if (payModal.style.display === 'flex') {
+                    if (!document.getElementById('confirm-pay-btn').disabled) finalizePay();
+                } else if (foodModal.style.display === 'flex') {
+                    saveFood();
+                } else if (document.getElementById('pos-screen').style.display === 'flex' && !payModal.style.display.includes('flex')) {
+                    openPay();
+                }
+            }
+        }
+
+        function formatPrice(p) { return p.toLocaleString() + " ₭"; }
+
+        function init() {
+            const grid = document.getElementById('table-grid');
+            const cols = document.getElementById('set-cols').value;
+            const size = document.getElementById('set-size').value;
+            grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            grid.innerHTML = '';
+            for(let i=1; i<=tableCount; i++) {
+                if(!tables[i]) tables[i] = [];
+                const busy = tables[i].length > 0;
+                const btn = document.createElement('button');
+                btn.className = `table-btn ${busy ? 'active' : ''}`;
+                btn.innerHTML = `<span>ໂຕ໊ະ</span><span style="font-size:${size}px; font-weight:900;">${i}</span><span>${busy ? 'ບໍ່ວ່າງ' : 'ວ່າງ'}</span>`;
+                btn.onclick = () => { activeTbl = i; openPOS(); };
+                grid.appendChild(btn);
+            }
+        }
+
+        function openPOS() {
+            document.getElementById('table-screen').style.display = 'none';
+            document.getElementById('pos-screen').style.display = 'flex';
+            document.getElementById('pos-title').innerText = `ໂຕ໊ະ ${activeTbl}`;
+            renderMenu(); renderCart();
+        }
+
+        function renderMenu() {
+            const area = document.getElementById('menu-area');
+            const searchTerm = document.getElementById('food-search').value.toLowerCase();
+            area.innerHTML = '';
+            menuData.filter(item => item.name.toLowerCase().includes(searchTerm)).forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'food-card';
+                card.innerHTML = `
+                    <div class="food-actions">
+                        <button class="action-btn edit-food-btn" onclick="openEditFood(event, ${item.id})">✏️</button>
+                        <button class="action-btn del-food-btn" onclick="deleteMenuItem(event, ${item.id})">×</button>
+                    </div>
+                    <img src="${item.img}" class="food-img" onerror="this.src='https://via.placeholder.com/150'">
+                    <div class="food-info"><b>${item.name}</b><br><span style="color:var(--primary); font-weight:900;">${formatPrice(item.price)}</span></div>`;
+                card.onclick = () => {
+                    const found = tables[activeTbl].find(f => f.id === item.id);
+                    if(found) found.qty++; else tables[activeTbl].push({...item, qty:1});
+                    renderCart();
+                };
+                area.appendChild(card);
+            });
+        }
+
+        function openPay() {
+            let total = tables[activeTbl].reduce((a,b)=>a+(b.price*b.qty), 0);
+            if(total <= 0) return;
+            document.getElementById('pay-modal').style.display='flex';
+            document.getElementById('pay-total-val').innerText = total.toLocaleString();
+            document.getElementById('pay-input').value = '';
+            setTimeout(() => document.getElementById('pay-input').focus(), 100);
+            calcChange();
+        }
+
+        function calcChange() {
+            let total = tables[activeTbl].reduce((a,b)=>a+(b.price*b.qty), 0);
+            const inputVal = document.getElementById('pay-input').value;
+            const cash = (parseFloat(inputVal) || 0) * 1000;
+            const change = cash - total;
+            const display = document.getElementById('change-display');
+            const btn = document.getElementById('confirm-pay-btn');
+            if(inputVal !== "" && change >= 0) {
+                display.innerText = change.toLocaleString() + " ₭";
+                display.style.color = "var(--success)";
+                btn.disabled = false; btn.style.opacity = 1;
+            } else {
+                display.innerText = (inputVal === "" ? "0" : "ຂາດ " + Math.abs(change).toLocaleString()) + " ₭";
+                display.style.color = "var(--danger)";
+                btn.disabled = true; btn.style.opacity = 0.5;
+            }
+        }
+
+        function saveFood() {
+            const id = document.getElementById('edit-food-id').value;
+            const name = document.getElementById('in-food-name').value;
+            const price = parseInt(document.getElementById('in-food-price').value);
+            const img = document.getElementById('in-food-img').value;
+            if(name && price) {
+                if (id) {
+                    const idx = menuData.findIndex(m => m.id == id);
+                    if (idx !== -1) menuData[idx] = { ...menuData[idx], name, price, img: img || 'https://via.placeholder.com/150' };
+                } else {
+                    menuData.push({ id: Date.now(), name, price, img: img || 'https://via.placeholder.com/150' });
+                }
+                renderMenu(); closeModals();
+            }
+        }
+
+        function finalizePay() { tables[activeTbl] = []; goHome(); closeModals(); }
+        function goHome() { document.getElementById('pos-screen').style.display='none'; document.getElementById('table-screen').style.display='flex'; init(); }
+        function openSettings() { document.getElementById('settings-modal').style.display='flex'; }
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display='none'); }
+        function addTable() { tableCount++; init(); }
+        function removeTable() { if(tableCount > 1) { tableCount--; init(); } }
+        function updateQty(id, delta) {
+            const item = tables[activeTbl].find(i => i.id === id);
+            if(item) { item.qty += delta; if(item.qty <= 0) removeItem(id); }
+            renderCart();
+        }
+        function removeItem(id) { tables[activeTbl] = tables[activeTbl].filter(i => i.id !== id); renderCart(); }
+        function deleteMenuItem(e, id) { e.stopPropagation(); if(confirm("ລົບເມນູນີ້?")) { menuData = menuData.filter(m => m.id !== id); renderMenu(); } }
+        function openAddFood() { 
+            document.getElementById('food-modal-title').innerText = "➕ ເພີ່ມເມນູອາຫານ";
+            document.getElementById('edit-food-id').value = "";
+            document.getElementById('in-food-name').value = "";
+            document.getElementById('in-food-price').value = "";
+            document.getElementById('in-food-img').value = "";
+            document.getElementById('food-modal').style.display='flex'; 
+            setTimeout(() => document.getElementById('in-food-name').focus(), 100);
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cart-list'); list.innerHTML = '';
+            let total = 0;
+            tables[activeTbl].forEach(item => {
+                let lineTotal = item.price * item.qty; total += lineTotal;
+                list.innerHTML += `<div class="cart-item">
+                    <div style="display:flex; justify-content:space-between;"><b>${item.name}</b><span>${formatPrice(lineTotal)}</span></div>
+                    <div style="display:flex; align-items:center; gap:10px; margin-top:5px;">
+                        <button onclick="updateQty(${item.id}, -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button onclick="updateQty(${item.id}, 1)">+</button>
+                        <button onclick="removeItem(${item.id})" style="margin-left:auto; color:red; border:none; background:none; cursor:pointer;">🗑</button>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('total-display').innerText = formatPrice(total);
+        }
+
+        init();
+    </script>
+</body>
+</html>
