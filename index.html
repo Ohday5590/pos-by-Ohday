@@ -2,8 +2,8 @@
 <html lang="lo">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ລະບົບ POS ສຸດລ້ຳ - ເວີເຊັນພາສາລາວ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ລະບົບ POS ສຸດລ້ຳ ຂອງ ໂອເດ - ເວີເຊັນພາສາລາວ</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700;900&display=swap');
         
@@ -14,15 +14,16 @@
             --input-bg: #ffffff;
         }
 
-        /* Dark Mode CSS - ບັງຄັບປ່ຽນທຸກພາກສ່ວນ */
         [data-theme="dark"] {
             --bg: #121212; --card: #1e1e1e; --text: #e0e0e0; --header-bg: #2d2d2d;
             --border: #444; --cart-bg: #2d2d2d; --search-bg: #3d3d3d;
             --input-bg: #3d3d3d;
         }
 
-        body { margin: 0; font-family: 'Kanit', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; transition: 0.3s; }
-        .screen { width: 100vw; height: 100vh; display: flex; flex-direction: column; padding-bottom: 40px; }
+        body { margin: 0; font-family: 'Kanit', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; transition: 0.3s; -webkit-tap-highlight-color: transparent; }
+        
+        /* ປັບປຸງສ່ວນ Screen ໃຫ້ Responsive ແບບບໍ່ແຕກ */
+        .screen { width: 100vw; height: 100vh; display: flex; flex-direction: column; padding-bottom: 40px; box-sizing: border-box; }
 
         .main-header { background: var(--header-bg); padding: 10px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 10; border-bottom: 1px solid var(--border); }
         .creator-name { font-size: 14px; color: var(--primary); font-weight: bold; }
@@ -30,7 +31,14 @@
         .search-container { padding: 10px 20px; background: var(--header-bg); border-bottom: 1px solid var(--border); }
         .search-input { width: 100%; padding: 12px 20px; border-radius: 15px; border: 1px solid var(--border); background: var(--search-bg); color: var(--text); font-size: 16px; outline: none; box-sizing: border-box; }
 
-        .table-grid { display: grid; gap: 20px; padding: 25px; overflow-y: auto; flex: 1; }
+        /* ປັບ Table Grid ໃຫ້ຍືດຫຍຸ່ນທຸກຈໍ */
+        .table-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(clamp(90px, 15vw, 150px), 1fr)); 
+            gap: clamp(10px, 2vw, 20px); 
+            padding: clamp(15px, 3vw, 25px); 
+            overflow-y: auto; flex: 1; 
+        }
         
         .table-btn { 
             width: 100%; aspect-ratio: 1/1; border-radius: 30px; background: var(--card); border: 1px solid var(--border); 
@@ -43,12 +51,19 @@
 
         .pos-layout { display: flex; flex: 1; overflow: hidden; }
         .menu-container { flex: 7; display: flex; flex-direction: column; }
-        .menu-area { flex: 1; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; overflow-y: auto; align-content: start; }
-        .cart-area { flex: 3; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; }
+        .menu-area { flex: 1; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 15vw, 160px), 1fr)); gap: 20px; overflow-y: auto; align-content: start; }
+        .cart-area { flex: 3; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; min-width: 300px; }
+
+        /* Mobile View */
+        @media (max-width: 850px) {
+            .pos-layout { flex-direction: column; }
+            .cart-area { flex: none; height: 45%; min-width: 100%; border-left: none; border-top: 2px solid var(--border); padding: 10px; box-sizing: border-box; }
+            .menu-container { flex: 1; height: 55%; }
+            .main-header h2 { font-size: clamp(14px, 4vw, 18px); }
+        }
 
         .food-card { background: var(--card); border-radius: 20px; overflow: hidden; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid var(--border); transition: 0.3s; position: relative; }
-        .food-card:hover { transform: scale(1.03); }
-        .food-img { width: 100%; height: 120px; object-fit: cover; background: #333; }
+        .food-img { width: 100%; height: clamp(100px, 12vh, 120px); object-fit: cover; background: #333; }
         .food-info { padding: 12px; text-align: center; }
         
         .food-actions { position: absolute; top: 5px; right: 5px; display: flex; gap: 5px; z-index: 5; }
@@ -59,22 +74,19 @@
         .cart-item { background: var(--cart-bg); border-radius: 15px; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); }
         .theme-btn { font-size: 24px; background: none; border: none; cursor: pointer; color: var(--text); }
 
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 1000; }
-        .modal-window { background: var(--card); color: var(--text); width: 90%; max-width: 450px; padding: 30px; border-radius: 35px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 15px; }
+        .modal-window { background: var(--card); color: var(--text); width: 100%; max-width: 450px; padding: 30px; border-radius: 35px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; box-sizing: border-box; }
         
-        .food-modal-content input {
-            width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 15px; border: 1px solid var(--border);
-            background: var(--bg); color: var(--text); outline: none; box-sizing: border-box;
-        }
+        .food-modal-content input { width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 15px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; box-sizing: border-box; }
 
         .pay-summary-box { background: var(--cart-bg); padding: 15px; border-radius: 20px; margin-bottom: 15px; text-align: center; border: 1px solid var(--border); }
         .cash-input-wrapper { position: relative; display: flex; align-items: center; margin-bottom: 15px; }
-        .input-pay-main { width: 100%; padding: 15px 100px 15px 20px; font-size: 40px; font-weight: bold; border-radius: 20px; border: 3px solid var(--primary); background: var(--bg); color: var(--text); text-align: right; outline: none; }
-        .cash-suffix { position: absolute; right: 20px; font-size: 40px; font-weight: bold; color: #888; pointer-events: none; }
+        .input-pay-main { width: 100%; padding: 15px clamp(70px, 10vw, 100px) 15px 20px; font-size: clamp(24px, 5vw, 40px); font-weight: bold; border-radius: 20px; border: 3px solid var(--primary); background: var(--bg); color: var(--text); text-align: right; outline: none; box-sizing: border-box; }
+        .cash-suffix { position: absolute; right: 20px; font-size: clamp(20px, 4vw, 35px); font-weight: bold; color: #888; pointer-events: none; }
         
         .change-box { background: #e8f5e9; padding: 20px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         [data-theme="dark"] .change-box { background: #1b3320; }
-        #change-display { font-size: 38px; font-weight: 900; color: var(--success); }
+        #change-display { font-size: clamp(20px, 4vw, 38px); font-weight: 900; color: var(--success); }
 
         #confirm-pay-btn:not(:disabled) { box-shadow: 0 0 20px rgba(52, 168, 83, 0.6); animation: glow 1.5s infinite alternate; }
         @keyframes glow { from { box-shadow: 0 0 10px rgba(52, 168, 83, 0.4); } to { box-shadow: 0 0 25px rgba(52, 168, 83, 0.8); } }
@@ -99,7 +111,7 @@
 
     <div id="pos-screen" class="screen" style="display:none;">
         <header class="main-header">
-            <button onclick="goHome()" style="padding:10px 15px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer;">⬅ ກັບຄືນ (Esc)</button>
+            <button onclick="goHome()" style="padding:10px 15px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer;">⬅ ກັບຄືນ</button>
             <h2 id="pos-title" style="margin:0;"></h2>
             <button onclick="openAddFood()" style="padding:10px 15px; border-radius:12px; border:none; background:var(--primary); color:white; cursor:pointer;">➕ ເພີ່ມເມນູ</button>
         </header>
@@ -113,9 +125,9 @@
                 <div id="cart-list" style="flex:1; overflow-y:auto;"></div>
                 <div style="padding:15px; background:rgba(26, 115, 232, 0.1); border-radius:20px; border:1px solid var(--primary); text-align:right;">
                     <small>ລວມທັງໝົດ</small>
-                    <h1 id="total-display" style="margin:0; color:var(--primary);">0 ₭</h1>
+                    <h1 id="total-display" style="margin:0; color:var(--primary); font-size: 24px;">0 ₭</h1>
                 </div>
-                <button onclick="openPay()" style="width:100%; padding:20px; border-radius:20px; border:none; background:var(--primary); color:white; font-size:1.4rem; cursor:pointer; font-weight:bold; margin-top:10px;">💳 ເຊັກບິນ (Enter)</button>
+                <button onclick="openPay()" style="width:100%; padding:15px; border-radius:20px; border:none; background:var(--primary); color:white; font-size:1.2rem; cursor:pointer; font-weight:bold; margin-top:10px;">💳 ເຊັກບິນ</button>
             </div>
         </div>
     </div>
@@ -137,7 +149,7 @@
             <input type="number" id="in-food-price" placeholder="ລາຄາ (ກີບ)">
             <input type="text" id="in-food-img" placeholder="ລິ້ງຮູບພາບ (URL)">
             <div style="display:flex; gap:10px; width:100%;">
-                <button id="btn-save-food" onclick="saveFood()" style="flex:2; padding:15px; background:var(--success); color:white; border:none; border-radius:15px; font-weight:bold; cursor:pointer;">✅ ບັນທຶກ (Enter)</button>
+                <button id="btn-save-food" onclick="saveFood()" style="flex:2; padding:15px; background:var(--success); color:white; border:none; border-radius:15px; font-weight:bold; cursor:pointer;">✅ ບັນທຶກ</button>
                 <button onclick="closeModals()" style="flex:1; padding:15px; background:#555; color:white; border:none; border-radius:15px; cursor:pointer;">ຍົກເລີກ</button>
             </div>
         </div>
@@ -153,13 +165,13 @@
     <footer class="main-footer">© 2026 ພັດທະນາໂດຍ: ohday sisomephone/ ໂອເດ ສີສົມພອນ</footer>
 
     <script>
-        let tables = {}; let activeTbl = null; let tableCount = 10;
+        let tables = {}; let activeTbl = null; let tableCount = 12;
         let menuData = [
             { id: 1, name: 'ເບຍລາວ', price: 25000, img: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?q=80&w=200' },
             { id: 2, name: 'ນ້ຳດື່ມ', price: 7000, img: 'https://images.unsplash.com/photo-1548964856-ac52214d51e5?q=80&w=200' }
         ];
 
-        // ປັບປຸງ Dark Mode Function
+        // --- ແກ້ໄຂ DARK MODE ໃຫ້ໃຊ້ໄດ້ ---
         function toggleTheme() {
             const isDark = document.body.hasAttribute('data-theme');
             const icon = document.getElementById('theme-icon');
@@ -172,12 +184,10 @@
             }
         }
 
-        // ລະບົບ Keyboard
+        // --- ແກ້ໄຂ ENTER KEY ໃຫ້ໃຊ້ໄດ້ ---
         function handleKeyboard(e) {
             if (e.key === "Escape") {
-                const openModal = document.querySelector('.modal-overlay[style*="display: flex"]');
-                if (openModal) closeModals();
-                else if (document.getElementById('pos-screen').style.display === 'flex') goHome();
+                closeModals();
             }
             if (e.key === "Enter") {
                 const payModal = document.getElementById('pay-modal');
@@ -186,8 +196,6 @@
                     if (!document.getElementById('confirm-pay-btn').disabled) finalizePay();
                 } else if (foodModal.style.display === 'flex') {
                     saveFood();
-                } else if (document.getElementById('pos-screen').style.display === 'flex' && !payModal.style.display.includes('flex')) {
-                    openPay();
                 }
             }
         }
@@ -198,7 +206,7 @@
             const grid = document.getElementById('table-grid');
             const cols = document.getElementById('set-cols').value;
             const size = document.getElementById('set-size').value;
-            grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            grid.style.gridTemplateColumns = window.innerWidth > 850 ? `repeat(${cols}, 1fr)` : `repeat(auto-fill, minmax(95px, 1fr))`;
             grid.innerHTML = '';
             for(let i=1; i<=tableCount; i++) {
                 if(!tables[i]) tables[i] = [];
@@ -220,9 +228,9 @@
 
         function renderMenu() {
             const area = document.getElementById('menu-area');
-            const searchTerm = document.getElementById('food-search').value.toLowerCase();
+            const search = document.getElementById('food-search').value.toLowerCase();
             area.innerHTML = '';
-            menuData.filter(item => item.name.toLowerCase().includes(searchTerm)).forEach(item => {
+            menuData.filter(m => m.name.toLowerCase().includes(search)).forEach(item => {
                 const card = document.createElement('div');
                 card.className = 'food-card';
                 card.innerHTML = `
@@ -239,73 +247,6 @@
                 };
                 area.appendChild(card);
             });
-        }
-
-        function openPay() {
-            let total = tables[activeTbl].reduce((a,b)=>a+(b.price*b.qty), 0);
-            if(total <= 0) return;
-            document.getElementById('pay-modal').style.display='flex';
-            document.getElementById('pay-total-val').innerText = total.toLocaleString();
-            document.getElementById('pay-input').value = '';
-            setTimeout(() => document.getElementById('pay-input').focus(), 100);
-            calcChange();
-        }
-
-        function calcChange() {
-            let total = tables[activeTbl].reduce((a,b)=>a+(b.price*b.qty), 0);
-            const inputVal = document.getElementById('pay-input').value;
-            const cash = (parseFloat(inputVal) || 0) * 1000;
-            const change = cash - total;
-            const display = document.getElementById('change-display');
-            const btn = document.getElementById('confirm-pay-btn');
-            if(inputVal !== "" && change >= 0) {
-                display.innerText = change.toLocaleString() + " ₭";
-                display.style.color = "var(--success)";
-                btn.disabled = false; btn.style.opacity = 1;
-            } else {
-                display.innerText = (inputVal === "" ? "0" : "ຂາດ " + Math.abs(change).toLocaleString()) + " ₭";
-                display.style.color = "var(--danger)";
-                btn.disabled = true; btn.style.opacity = 0.5;
-            }
-        }
-
-        function saveFood() {
-            const id = document.getElementById('edit-food-id').value;
-            const name = document.getElementById('in-food-name').value;
-            const price = parseInt(document.getElementById('in-food-price').value);
-            const img = document.getElementById('in-food-img').value;
-            if(name && price) {
-                if (id) {
-                    const idx = menuData.findIndex(m => m.id == id);
-                    if (idx !== -1) menuData[idx] = { ...menuData[idx], name, price, img: img || 'https://via.placeholder.com/150' };
-                } else {
-                    menuData.push({ id: Date.now(), name, price, img: img || 'https://via.placeholder.com/150' });
-                }
-                renderMenu(); closeModals();
-            }
-        }
-
-        function finalizePay() { tables[activeTbl] = []; goHome(); closeModals(); }
-        function goHome() { document.getElementById('pos-screen').style.display='none'; document.getElementById('table-screen').style.display='flex'; init(); }
-        function openSettings() { document.getElementById('settings-modal').style.display='flex'; }
-        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display='none'); }
-        function addTable() { tableCount++; init(); }
-        function removeTable() { if(tableCount > 1) { tableCount--; init(); } }
-        function updateQty(id, delta) {
-            const item = tables[activeTbl].find(i => i.id === id);
-            if(item) { item.qty += delta; if(item.qty <= 0) removeItem(id); }
-            renderCart();
-        }
-        function removeItem(id) { tables[activeTbl] = tables[activeTbl].filter(i => i.id !== id); renderCart(); }
-        function deleteMenuItem(e, id) { e.stopPropagation(); if(confirm("ລົບເມນູນີ້?")) { menuData = menuData.filter(m => m.id !== id); renderMenu(); } }
-        function openAddFood() { 
-            document.getElementById('food-modal-title').innerText = "➕ ເພີ່ມເມນູອາຫານ";
-            document.getElementById('edit-food-id').value = "";
-            document.getElementById('in-food-name').value = "";
-            document.getElementById('in-food-price').value = "";
-            document.getElementById('in-food-img').value = "";
-            document.getElementById('food-modal').style.display='flex'; 
-            setTimeout(() => document.getElementById('in-food-name').focus(), 100);
         }
 
         function renderCart() {
@@ -326,6 +267,84 @@
             document.getElementById('total-display').innerText = formatPrice(total);
         }
 
+        function updateQty(id, delta) {
+            const item = tables[activeTbl].find(i => i.id === id);
+            if(item) { item.qty += delta; if(item.qty <= 0) removeItem(id); }
+            renderCart();
+        }
+        function removeItem(id) { tables[activeTbl] = tables[activeTbl].filter(i => i.id !== id); renderCart(); }
+
+        function openPay() {
+            let total = tables[activeTbl].reduce((a,b)=>a+(b.price*b.qty), 0);
+            if(total <= 0) return;
+            document.getElementById('pay-modal').style.display='flex';
+            document.getElementById('pay-total-val').innerText = total.toLocaleString();
+            document.getElementById('pay-input').value = '';
+            setTimeout(() => document.getElementById('pay-input').focus(), 100);
+            calcChange();
+        }
+
+        function calcChange() {
+            let total = tables[activeTbl].reduce((a,b)=>a+(b.price*b.qty), 0);
+            let inputVal = document.getElementById('pay-input').value;
+            let cash = (parseFloat(inputVal) || 0) * 1000;
+            let change = cash - total;
+            const btn = document.getElementById('confirm-pay-btn');
+            const display = document.getElementById('change-display');
+            if(inputVal !== "" && change >= 0) {
+                display.innerText = change.toLocaleString() + " ₭";
+                display.style.color = "var(--success)";
+                btn.disabled = false; btn.style.opacity = 1;
+            } else {
+                display.innerText = (inputVal === "" ? "0" : "ຂາດ " + Math.abs(change).toLocaleString()) + " ₭";
+                display.style.color = "var(--danger)";
+                btn.disabled = true; btn.style.opacity = 0.5;
+            }
+        }
+
+        function saveFood() {
+            const id = document.getElementById('edit-food-id').value;
+            const name = document.getElementById('in-food-name').value;
+            const price = parseInt(document.getElementById('in-food-price').value);
+            const img = document.getElementById('in-food-img').value;
+            if(name && price) {
+                if (id) {
+                    const idx = menuData.findIndex(m => m.id == id);
+                    menuData[idx] = { ...menuData[idx], name, price, img: img || 'https://via.placeholder.com/150' };
+                } else {
+                    menuData.push({ id: Date.now(), name, price, img: img || 'https://via.placeholder.com/150' });
+                }
+                renderMenu(); closeModals();
+            }
+        }
+
+        function finalizePay() { tables[activeTbl] = []; goHome(); closeModals(); }
+        function goHome() { document.getElementById('pos-screen').style.display='none'; document.getElementById('table-screen').style.display='flex'; init(); }
+        function openSettings() { document.getElementById('settings-modal').style.display='flex'; }
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display='none'); }
+        function addTable() { tableCount++; init(); }
+        function removeTable() { if(tableCount > 1) { tableCount--; init(); } }
+        function openAddFood() {
+            document.getElementById('food-modal-title').innerText = "➕ ເພີ່ມເມນູອາຫານ";
+            document.getElementById('edit-food-id').value = "";
+            document.getElementById('in-food-name').value = "";
+            document.getElementById('in-food-price').value = "";
+            document.getElementById('in-food-img').value = "";
+            document.getElementById('food-modal').style.display='flex';
+        }
+        function openEditFood(e, id) {
+            e.stopPropagation();
+            const item = menuData.find(m => m.id === id);
+            document.getElementById('food-modal-title').innerText = "✏️ ແກ້ໄຂເມນູອາຫານ";
+            document.getElementById('edit-food-id').value = item.id;
+            document.getElementById('in-food-name').value = item.name;
+            document.getElementById('in-food-price').value = item.price;
+            document.getElementById('in-food-img').value = item.img;
+            document.getElementById('food-modal').style.display='flex';
+        }
+        function deleteMenuItem(e, id) { e.stopPropagation(); if(confirm("ລົບເມນູນີ້?")) { menuData = menuData.filter(m => m.id !== id); renderMenu(); } }
+
+        window.addEventListener('resize', init);
         init();
     </script>
 </body>
