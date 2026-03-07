@@ -86,8 +86,17 @@
         .nav-item.active { background: var(--primary); color: white; } 
         .btn-save-data { background: #4285f4; color: white; border: none; }
 
-        .search-container { padding: 10px 20px; background: var(--header-bg); border-bottom: 1px solid var(--border); }
-        .search-input { width: 100%; padding: 12px 20px; border-radius: 15px; border: 1px solid var(--border); background: var(--search-bg); color: var(--text); font-size: 16px; outline: none; box-sizing: border-box; }
+        /* Modified Search Container */
+        .search-container { 
+            padding: 10px 20px; 
+            background: var(--header-bg); 
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .search-input { flex: 1; padding: 12px 20px; border-radius: 15px; border: 1px solid var(--border); background: var(--search-bg); color: var(--text); font-size: 16px; outline: none; box-sizing: border-box; }
+        .col-input { width: 80px; padding: 12px; border-radius: 15px; border: 1px solid var(--border); text-align: center; font-family: inherit; font-weight: bold; background: var(--card); color: var(--text); }
 
         .table-grid { 
             display: grid; 
@@ -122,24 +131,58 @@
         .table-btn.active { background: var(--success) !important; color: white; border: none; }
         .table-btn.booked { background: var(--booked) !important; color: white; border: none; }
 
-        .pos-layout { display: flex; flex: 1; overflow: hidden; }
-        .menu-container { flex: 7; display: flex; flex-direction: column; }
-        .menu-area { flex: 1; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 15vw, 160px), 1fr)); gap: 20px; overflow-y: auto; align-content: start; }
-        .cart-area { flex: 3; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; min-width: 300px; }
+        /* FIXED POS LAYOUT */
+        .pos-layout { 
+            display: flex; 
+            flex: 1; 
+            overflow: hidden; 
+            height: calc(100vh - 180px); /* Adjust based on header/nav height */
+        }
+        .menu-container { 
+            flex: 7; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100%;
+            overflow: hidden;
+        }
+        .menu-area { 
+            flex: 1; 
+            padding: 15px; 
+            display: grid; 
+            grid-template-columns: repeat(var(--menu-cols, auto-fill), minmax(110px, 1fr)); 
+            gap: 12px; 
+            overflow-y: auto; 
+            align-content: start; 
+            min-height: 200px;
+        }
+        .cart-area { 
+            flex: 3; 
+            background: var(--card); 
+            border-left: 1px solid var(--border); 
+            display: flex; 
+            flex-direction: column; 
+            padding: 20px; 
+            min-width: 320px; 
+            height: 100%;
+            overflow: hidden;
+        }
+        #cart-list { flex: 1; overflow-y: auto; margin-bottom: 10px; }
 
         @media (max-width: 850px) {
-            .pos-layout { flex-direction: column; }
-            .cart-area { flex: none; height: 45%; min-width: 100%; border-left: none; border-top: 2px solid var(--border); padding: 10px; box-sizing: border-box; }
-            .menu-container { flex: 1; height: 55%; }
-            .main-header h2 { font-size: clamp(14px, 4vw, 18px); }
+            .pos-layout { flex-direction: column; overflow-y: auto; height: auto; }
+            .menu-container { flex: none; height: 50vh; border-bottom: 2px solid var(--border); }
+            .cart-area { flex: none; height: 50vh; min-width: 100%; border-left: none; padding: 15px; box-sizing: border-box; }
+            .menu-area { grid-template-columns: repeat(var(--menu-cols, 3), 1fr); }
         }
 
-        .food-card { background: var(--card); border-radius: 20px; overflow: hidden; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid var(--border); transition: 0.3s; position: relative; }
-        .food-img { width: 100%; height: clamp(100px, 12vh, 120px); object-fit: cover; background: #333; }
-        .food-info { padding: 12px; text-align: center; }
+        .food-card { background: var(--card); border-radius: 15px; overflow: hidden; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border: 1px solid var(--border); transition: 0.3s; position: relative; min-height: 140px; }
+        .food-img { width: 100%; height: 80px; object-fit: cover; background: #333; }
+        .food-info { padding: 8px; text-align: center; }
+        .food-info b { font-size: 13px; display: block; height: 38px; overflow: hidden; line-height: 1.2; }
+        .food-info span { font-size: 12px; }
         
-        .food-actions { position: absolute; top: 5px; right: 5px; display: flex; gap: 5px; z-index: 5; }
-        .action-btn { border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+        .food-actions { position: absolute; top: 3px; right: 3px; display: flex; gap: 3px; z-index: 5; }
+        .action-btn { border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; font-size: 10px; }
         .del-food-btn { background: var(--danger); }
         .edit-food-btn { background: #fbbc04; }
 
@@ -288,20 +331,23 @@
             <div style="display:flex; gap:10px;">
                 <button onclick="openTransferModal()" style="padding:10px 15px; border-radius:12px; border:none; background:#673ab7; color:white; cursor:pointer; font-weight:bold;">🔄 ຍ້າຍໂຕ໊ະ</button>
                 <button onclick="toggleBooking()" id="booking-btn" style="padding:10px 15px; border-radius:12px; border:none; background:var(--booked); color:white; cursor:pointer; font-weight:bold;">💗 ຈອງໂຕ໊ະ</button>
-                <button onclick="openAddFood()" style="padding:10px 15px; border-radius:12px; border:none; background:var(--primary); color:white; cursor:pointer;">➕ ເພີ່ມເມນູ</button>
+                <button onclick="openAddFood()" style="padding:10px 15px; border-radius:12px; border:none; background:var(--primary); color:white; cursor:pointer;">➕ ເເພີ່ມເມນູ</button>
             </div>
         </header>
         <div class="nav-menu" id="pos-category-list"></div>
 
         <div class="pos-layout">
             <div class="menu-container">
-                <div class="search-container"><input type="text" id="food-search" class="search-input" placeholder="🔍 ຄົ້ນຫາເມນູອາຫານ (F1)..." oninput="renderMenu()"></div>
+                <div class="search-container">
+                    <input type="text" id="food-search" class="search-input" placeholder="🔍 ຄົ້ນຫາເມນູອາຫານ (F1)..." oninput="renderMenu()">
+                    <input type="number" id="menu-cols-input" class="col-input" value="6" min="1" max="10" title="ປັບຖັນ" oninput="updateMenuCols(this.value)">
+                </div>
                 <div class="menu-area" id="menu-area"></div>
             </div>
             <div class="cart-area">
                 <h3 style="margin:0 0 15px 0;">🛒 ລາຍການສັ່ງຊື້</h3>
-                <div id="cart-list" style="flex:1; overflow-y:auto;"></div>
-                <div style="padding:15px; background:rgba(26, 115, 232, 0.1); border-radius:20px; border:1px solid var(--primary); text-align:right;">
+                <div id="cart-list"></div>
+                <div style="padding:15px; background:rgba(26, 115, 232, 0.1); border-radius:20px; border:1px solid var(--primary); text-align:right; margin-top: auto;">
                     <small>ລວມທັງໝົດ</small>
                     <h1 id="total-display" style="margin:0; color:var(--primary); font-size: 24px;">0 ₭</h1>
                 </div>
@@ -373,7 +419,7 @@
             <option value="ຂອງຫວານ">ຂອງຫວານ</option>
         </select>
         <input type="hidden" id="in-food-img">
-        <label class="btn-upload" for="file-input" style="margin-bottom:15px;">📁 ເລືອກຮູບອາຫານຈາກໃນເຄື່ອງ</label>
+        <label class="btn-upload" for="file-input" style="margin-bottom:15px;">📁 ເເລືອກຮູບອາຫານຈາກໃນເຄື່ອງ</label>
         <input type="file" id="file-input" accept="image/*" style="display:none;" onchange="handleFileSelect(event, 'food')">
         <img id="food-img-preview" src="https://via.placeholder.com/150" style="width:100%; height:150px; object-fit:cover; border-radius:15px; margin-bottom:15px;">
         <div style="display:flex; gap:10px; width:100%;">
@@ -400,7 +446,7 @@
 
                 <h3>💾 ຄວາມປອດໄພຂໍ້ມູນ</h3>
                 <div class="settings-row">
-                    <span>Auto Save (25 ວິນາທີ)</span>
+                    <span>Auto Save (1 ວິນາທີ)</span>
                     <label class="switch">
                         <input type="checkbox" id="autosave-toggle" onchange="toggleAutoSave()">
                         <span class="slider"></span>
@@ -448,7 +494,7 @@
     <script>
         // --- Passcode Logic ---
         let currentPass = "";
-        let correctPass = "0000"; // ລະຫັດເລີ່ມຕົ້ນ
+        let correctPass = "0000"; 
 
         function pressKey(num) {
             if (currentPass.length < 4) {
@@ -490,7 +536,6 @@
             }
         }
 
-        // ຟັງຊັນປ່ຽນລະຫັດຜ່ານ
         function changePasscode() {
             const oldInput = document.getElementById('old-pass-input').value;
             const newInput = document.getElementById('new-pass-input').value;
@@ -525,7 +570,65 @@
         let saleHistory = [];
         let currentCategory = "ທັງໝົດ";
         let config = { logo: 'https://cdn-icons-png.flaticon.com/512/4080/4080032.png', qr: '', merchantId: 'PAY_ACCOUNT' };
-        let menuData = [ { id: 1, name: 'ເບຍລາວ', price: 25000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?q=80&w=200' } ];
+        
+        let menuData = [
+            { id: 1, name: 'ເບຍລາວ (ໃຫຍ່)', price: 25000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?w=200' },
+            { id: 2, name: 'ຕຳໝາກຫຸ່ງ', price: 20000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?w=200' },
+            { id: 3, name: 'ລາບໝູ', price: 45000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1547928576-a4a33237eceb?w=200' },
+            { id: 4, name: 'ແກງໜໍ່ໄມ້', price: 35000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=200' },
+            { id: 5, name: 'ປິ້ງໄກ່ນາ', price: 80000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=200' },
+            { id: 6, name: 'ນ້ຳດື່ມ (ນ້ອຍ)', price: 5000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=200' },
+            { id: 7, name: 'ນ້ຳອັດລົມ ກະປ໋ອງ', price: 10000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=200' },
+            { id: 8, name: 'ເຂົ້າຜັດໝູ', price: 30000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1512058560366-cd242d4285fe?w=200' },
+            { id: 9, name: 'ເຂົ້າຜັດທະເລ', price: 40000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=200' },
+            { id: 10, name: 'ເໝັ້ນຂົ້ວ', price: 35000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=200' },
+            { id: 11, name: 'ຕົ້ມຍຳກຸ້ງ', price: 65000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1548943487-a2e4e43b4853?w=200' },
+            { id: 12, name: 'ຜັດກະເພົາໝູສັບ', price: 35000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1632778149125-96c243652a25?w=200' },
+            { id: 13, name: 'ໄຂ່ຈຽວໝູສັບ', price: 25000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1510627489930-0c5459b41427?w=200' },
+            { id: 14, name: 'ແກງຈືດເຕົ້າຮູ້', price: 30000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=200' },
+            { id: 15, name: 'ນ້ຳສົ້ມປັ່ນ', price: 15000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=200' },
+            { id: 16, name: 'ກາເຟເຢັນ', price: 18000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=200' },
+            { id: 17, name: 'ຊານົມມຸກ', price: 20000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1551046591-c39085038c3f?w=200' },
+            { id: 18, name: 'ໝາກໄມ້ລວມ', price: 30000, category: 'ຂອງຫວານ', img: 'https://images.unsplash.com/photo-1526318896980-cf78c088247c?w=200' },
+            { id: 19, name: 'ກະແລັມວານິລາ', price: 15000, category: 'ຂອງຫວານ', img: 'https://images.unsplash.com/photo-1501443762214-6f91991c467e?w=200' },
+            { id: 20, name: 'ບົວລອຍໄຂ່ຫວານ', price: 20000, category: 'ຂອງຫວານ', img: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=200' },
+            { id: 21, name: 'ເຂົ້າໜຽວມ່ວງ', price: 35000, category: 'ຂອງຫວານ', img: 'https://images.unsplash.com/photo-1621367044544-24e03f07a4c7?w=200' },
+            { id: 22, name: 'ຢຳວຸ້ນເສັ້ນ', price: 40000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200' },
+            { id: 23, name: 'ປາໜຶ້ງໝາກນາວ', price: 120000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1534604973900-c41ab4c5e636?w=200' },
+            { id: 24, name: 'ກຸ້ງແຊ່ນ້ຳປາ', price: 85000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1559740064-06f852ee815a?w=200' },
+            { id: 25, name: 'ຄໍໝູປິ້ງ', price: 45000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1529692236671-f1f6e9482172?w=200' },
+            { id: 26, name: 'ແໜມເນື່ອງ', price: 65000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1632778149125-96c243652a25?w=200' },
+            { id: 27, name: 'ເສັ້ນລ້ອນຂົ້ວ', price: 35000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=200' },
+            { id: 28, name: 'ແກງໜໍ່ໄມ້ໃສ່ຜັກຂາ', price: 35000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=200' },
+            { id: 29, name: 'ເຜີເນື້ອ (ໃຫຍ່)', price: 40000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=200' },
+            { id: 30, name: 'ເຜີໝູ (ໃຫຍ່)', price: 35000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=200' },
+            { id: 31, name: 'ເຂົ້າປຽກໄກ່', price: 30000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=200' },
+            { id: 32, name: 'ໝີ່ເຫຼືອງຂົ້ວ', price: 35000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=200' },
+            { id: 33, name: 'ຕຳຖາດ', price: 80000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?w=200' },
+            { id: 34, name: 'ຕຳໝາກແຕງ', price: 20000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?w=200' },
+            { id: 35, name: 'ຊຸບໜໍ່ໄມ້', price: 30000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=200' },
+            { id: 36, name: 'ໄສ້ອົ່ວ', price: 45000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1529692236671-f1f6e9482172?w=200' },
+            { id: 37, name: 'ໝູແດດດຽວ', price: 45000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1529692236671-f1f6e9482172?w=200' },
+            { id: 38, name: 'ນ້ຳໝາກພ້າວ', price: 20000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1563223552-30d01fda3ead?w=200' },
+            { id: 39, name: 'ຊາມະນາວ', price: 15000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=200' },
+            { id: 40, name: 'ເບຍລາວ (ນ້ອຍ)', price: 15000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?w=200' },
+            { id: 41, name: 'ເບຍສິງ (ໃຫຍ່)', price: 30000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?w=200' },
+            { id: 42, name: 'ເຫຼົ້າຂາວ', price: 15000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?w=200' },
+            { id: 43, name: 'ໂຊດາ', price: 8000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=200' },
+            { id: 44, name: 'ນ້ຳກ້ອນ (ຖັງ)', price: 10000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1563223552-30d01fda3ead?w=200' },
+            { id: 45, name: 'ສັງຂະຍາມ່ວງ', price: 25000, category: 'ຂອງຫວານ', img: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=200' },
+            { id: 46, name: 'ລອດຊ່ອງ', price: 20000, category: 'ຂອງຫວານ', img: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=200' },
+            { id: 47, name: 'ໝາກໄມ້ຕາມລະດູການ', price: 25000, category: 'ຂອງຫວານ', img: 'https://images.unsplash.com/photo-1526318896980-cf78c088247c?w=200' },
+            { id: 48, name: 'ເຂົ້າໜຽວຂາວ (ຕິບ)', price: 10000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200' },
+            { id: 49, name: 'ເຂົ້າຈ້າວ (ຖ້ວຍ)', price: 7000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1512058560366-cd242d4285fe?w=200' },
+            { id: 50, name: 'ຜັດຜັກບົ້ງໄຟແດງ', price: 30000, category: 'ອາຫານ', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=200' }
+        ];
+
+        // NEW: Function to update menu columns
+        function updateMenuCols(val) {
+            const cols = parseInt(val) || 3;
+            document.documentElement.style.setProperty('--menu-cols', cols);
+        }
 
         function handleKeyboard(e) {
             if (document.getElementById('lock-screen').style.display !== 'none') {
@@ -626,7 +729,7 @@
             if(isAuto && !isAutoSaveEnabled) return;
             const data = { 
                 tables, tableBooked, tableCount, menuData, config, isAutoSaveEnabled, saleHistory,
-                correctPass, // ບັນທຶກລະຫັດຜ່ານໄວ້ນຳ
+                correctPass,
                 theme: document.body.hasAttribute('data-theme') ? 'dark' : 'light',
                 bgSettings: { img: getComputedStyle(document.documentElement).getPropertyValue('--bg-img'), blur: document.getElementById('set-blur').value, bright: document.getElementById('set-bright').value }
             };
@@ -634,7 +737,7 @@
             if(isAuto) { const status = document.getElementById('autosave-status'); status.style.opacity = "1"; setTimeout(() => { status.style.opacity = "0"; }, 2000); }
         }
 
-        setInterval(() => { saveDataToLocal(true); }, 25000);
+        setInterval(() => { saveDataToLocal(true); }, 1000);
         function toggleAutoSave() { isAutoSaveEnabled = document.getElementById('autosave-toggle').checked; saveDataToLocal(false); }
 
         function loadDataFromLocal() {
@@ -643,7 +746,7 @@
                 const p = JSON.parse(saved);
                 tables = p.tables || {}; tableBooked = p.tableBooked || {}; tableCount = p.tableCount || 12;
                 menuData = p.menuData || menuData; config = p.config || config; saleHistory = p.saleHistory || [];
-                correctPass = p.correctPass || "0000"; // ໂຫຼດລະຫັດຜ່ານ
+                correctPass = p.correctPass || "0000";
                 isAutoSaveEnabled = p.isAutoSaveEnabled !== undefined ? p.isAutoSaveEnabled : true;
                 document.getElementById('autosave-toggle').checked = isAutoSaveEnabled;
                 if(p.theme === 'dark') { document.body.setAttribute('data-theme', 'dark'); document.getElementById('darkmode-toggle').checked = true; }
@@ -672,6 +775,7 @@
 
         function init() {
             const grid = document.getElementById('table-grid');
+            if(!grid) return;
             const cols = document.getElementById('set-cols').value;
             const size = document.getElementById('set-size').value;
             grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
@@ -695,7 +799,11 @@
             document.getElementById('table-screen').style.display = 'none';
             document.getElementById('pos-screen').style.display = 'flex';
             document.getElementById('pos-title').innerText = `ໂຕ໊ະ ${activeTbl}`;
-            updateBookingBtn(); renderCategoryMenus(); renderMenu(); renderCart();
+            updateBookingBtn(); 
+            renderCategoryMenus(); 
+            renderMenu(); 
+            renderCart();
+            updateMenuCols(document.getElementById('menu-cols-input').value);
         }
 
         function toggleBooking() { tableBooked[activeTbl] = !tableBooked[activeTbl]; updateBookingBtn(); saveDataToLocal(true); }
