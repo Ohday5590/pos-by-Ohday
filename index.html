@@ -33,6 +33,27 @@
             position: relative;
         }
 
+        /* --- Passcode Screen Styles --- */
+        #lock-screen {
+            position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .user-profile { text-align: center; margin-bottom: 30px; }
+        .user-name { font-size: 24px; font-weight: bold; color: var(--text); margin-top: 10px; text-transform: uppercase; }
+        
+        .passcode-dots { display: flex; gap: 15px; margin-bottom: 40px; }
+        .dot { width: 15px; height: 15px; border: 2px solid var(--primary); border-radius: 4px; transition: 0.2s; }
+        .dot.active { background: var(--primary); transform: scale(1.2); }
+
+        .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .num-btn { 
+            width: 70px; height: 70px; border-radius: 15px; border: 1px solid var(--border);
+            background: var(--card); color: var(--text); font-size: 24px; font-weight: bold;
+            cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;
+        }
+        .num-btn:active { background: var(--primary); color: white; transform: scale(0.9); }
+        .num-btn.clear { color: var(--danger); }
+
         body::before {
             content: "";
             position: fixed;
@@ -200,11 +221,47 @@
             color: #000; border: 2px solid var(--success);
         }
         #thank-you-popup.show { display: block; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+        /* Input Style for Password Change */
+        .pass-input {
+            width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 16px; margin-top: 5px;
+        }
     </style>
 </head>
 <body onkeydown="handleKeyboard(event)">
 
-    <div id="table-screen" class="screen">
+    <div id="lock-screen">
+        <div class="user-profile">
+            <div style="width: 80px; height: 80px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; color: white; margin: 0 auto;">👤</div>
+            <div class="user-name">ohday sisomephone</div>
+            <p style="color: #888; font-size: 14px;">ກະລຸນາໃສ່ລະຫັດຜ່ານ 4 ຕົວ</p>
+        </div>
+        
+        <div class="passcode-dots" id="dots-container">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+        <div class="numpad">
+            <button class="num-btn" onclick="pressKey('1')">1</button>
+            <button class="num-btn" onclick="pressKey('2')">2</button>
+            <button class="num-btn" onclick="pressKey('3')">3</button>
+            <button class="num-btn" onclick="pressKey('4')">4</button>
+            <button class="num-btn" onclick="pressKey('5')">5</button>
+            <button class="num-btn" onclick="pressKey('6')">6</button>
+            <button class="num-btn" onclick="pressKey('7')">7</button>
+            <button class="num-btn" onclick="pressKey('8')">8</button>
+            <button class="num-btn" onclick="pressKey('9')">9</button>
+            <button class="num-btn clear" onclick="clearPass()">C</button>
+            <button class="num-btn" onclick="pressKey('0')">0</button>
+            <button class="num-btn" onclick="deleteLast()">⌫</button>
+        </div>
+    </div>
+
+    <div id="table-screen" class="screen" style="display:none;">
         <header class="main-header">
             <div><h2 style="margin:0;">🏠 ຜັງໂຕ໊ະໃນຮ້ານ <span id="autosave-status">● Auto Saved</span></h2><span class="creator-name">By ohday sisomephone</span></div>
             <div style="display:flex; gap:15px; align-items: center;">
@@ -218,6 +275,7 @@
             <button class="nav-item btn-save-data" onclick="saveDataToLocal()">💾 Data Save (Ctrl+S)</button>
             <button class="nav-item" onclick="openReport()">📊 Report</button>
             <button class="nav-item" onclick="openHistory()">🧾 History</button>
+            <button class="nav-item" onclick="lockApp()" style="margin-left: auto;">🔒 Lock</button>
         </div>
 
         <div class="table-grid" id="table-grid"></div>
@@ -247,7 +305,7 @@
                     <small>ລວມທັງໝົດ</small>
                     <h1 id="total-display" style="margin:0; color:var(--primary); font-size: 24px;">0 ₭</h1>
                 </div>
-                <button onclick="openPay()" style="width:100%; padding:15px; border-radius:20px; border:none; background:var(--primary); color:white; font-size:1.2rem; cursor:pointer; font-weight:bold; margin-top:10px;">💳 ເຊັກບິນ</button>
+                <button onclick="openPay()" style="width:100%; padding:15px; border-radius:20px; border:none; background:var(--primary); color:white; font-size:1.2rem; cursor:pointer; font-weight:bold; margin-top:10px;">💳 ເເຊັກບິນ</button>
             </div>
         </div>
     </div>
@@ -362,6 +420,19 @@
                 <div class="settings-row"><span>ຄວາມເບີ (Blur)</span><input type="range" id="set-blur" min="0" max="20" value="0" oninput="applyBgSettings()"></div>
                 <div class="settings-row"><span>ຄວາມສະຫວ່າງ</span><input type="range" id="set-bright" min="0" max="150" value="100" oninput="applyBgSettings()"></div>
                 
+                <h3>🔒 ປ່ຽນລະຫັດຜ່ານ</h3>
+                <div style="background: var(--bg); padding: 15px; border-radius: 15px; border: 1px solid var(--border);">
+                    <div style="margin-bottom: 10px;">
+                        <label style="font-size: 13px;">ລະຫັດເກົ່າ:</label>
+                        <input type="password" id="old-pass-input" class="pass-input" placeholder="****" maxlength="4">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="font-size: 13px;">ລະຫັດໃໝ່ (4 ຕົວເລກ):</label>
+                        <input type="password" id="new-pass-input" class="pass-input" placeholder="****" maxlength="4">
+                    </div>
+                    <button onclick="changePasscode()" style="width:100%; padding:10px; background:var(--primary); color:white; border:none; border-radius:10px; cursor:pointer; font-weight:bold;">ຢືນຢັນການປ່ຽນ</button>
+                </div>
+
                 <div style="display:flex; gap:10px; margin-top:20px;">
                     <button onclick="resetBackground()" style="flex:1; padding:12px; background:var(--danger); color:white; border:none; border-radius:15px; cursor:pointer;">ລ້າງພື້ນຫຼັງ</button>
                     <button onclick="closeModals()" style="flex:1; padding:12px; background:var(--success); color:white; border:none; border-radius:15px; cursor:pointer;">ຕົກລົງ</button>
@@ -375,6 +446,80 @@
     <footer class="main-footer">© 2026 ພັດທະນາໂດຍ: ohday sisomephone</footer>
 
     <script>
+        // --- Passcode Logic ---
+        let currentPass = "";
+        let correctPass = "0000"; // ລະຫັດເລີ່ມຕົ້ນ
+
+        function pressKey(num) {
+            if (currentPass.length < 4) {
+                currentPass += num;
+                updateDots();
+                if (currentPass.length === 4) {
+                    setTimeout(checkPass, 200);
+                }
+            }
+        }
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                if (index < currentPass.length) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+        }
+
+        function deleteLast() {
+            currentPass = currentPass.slice(0, -1);
+            updateDots();
+        }
+
+        function clearPass() {
+            currentPass = "";
+            updateDots();
+        }
+
+        function checkPass() {
+            if (currentPass === correctPass) {
+                document.getElementById('lock-screen').style.display = 'none';
+                document.getElementById('table-screen').style.display = 'flex';
+                currentPass = "";
+                updateDots();
+            } else {
+                alert("ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ!");
+                clearPass();
+            }
+        }
+
+        // ຟັງຊັນປ່ຽນລະຫັດຜ່ານ
+        function changePasscode() {
+            const oldInput = document.getElementById('old-pass-input').value;
+            const newInput = document.getElementById('new-pass-input').value;
+
+            if (oldInput !== correctPass) {
+                alert("❌ ລະຫັດຜ່ານເກົ່າບໍ່ຖືກຕ້ອງ!");
+                return;
+            }
+
+            if (newInput.length !== 4 || isNaN(newInput)) {
+                alert("❌ ລະຫັດໃໝ່ຕ້ອງເປັນຕົວເລກ 4 ຕົວ!");
+                return;
+            }
+
+            correctPass = newInput;
+            alert("✅ ປ່ຽນລະຫັດຜ່ານສຳເລັດແລ້ວ!");
+            document.getElementById('old-pass-input').value = "";
+            document.getElementById('new-pass-input').value = "";
+            saveDataToLocal(true);
+        }
+
+        function lockApp() {
+            document.getElementById('lock-screen').style.display = 'flex';
+            document.getElementById('table-screen').style.display = 'none';
+            document.getElementById('pos-screen').style.display = 'none';
+            clearPass();
+        }
+
+        // --- Original System Logic ---
         let tables = {}; let tableBooked = {}; let activeTbl = null; let tableCount = 12;
         let isAutoSaveEnabled = true;
         let saleHistory = [];
@@ -383,6 +528,12 @@
         let menuData = [ { id: 1, name: 'ເບຍລາວ', price: 25000, category: 'ເຄື່ອງດື່ມ', img: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?q=80&w=200' } ];
 
         function handleKeyboard(e) {
+            if (document.getElementById('lock-screen').style.display !== 'none') {
+                if (e.key >= '0' && e.key <= '9') pressKey(e.key);
+                if (e.key === 'Backspace') deleteLast();
+                if (e.key === 'Escape') clearPass();
+                return;
+            }
             if (e.key === "Escape") { if (isModalOpen()) closeModals(); else if (document.getElementById('pos-screen').style.display === 'flex') goHome(); }
             if (e.ctrlKey && e.key === 's') { e.preventDefault(); saveDataToLocal(false); }
             if (e.key === "F1") { e.preventDefault(); if (document.getElementById('table-screen').style.display !== 'none') { activeTbl = 1; openPOS(); } else { document.getElementById('food-search').focus(); } }
@@ -475,6 +626,7 @@
             if(isAuto && !isAutoSaveEnabled) return;
             const data = { 
                 tables, tableBooked, tableCount, menuData, config, isAutoSaveEnabled, saleHistory,
+                correctPass, // ບັນທຶກລະຫັດຜ່ານໄວ້ນຳ
                 theme: document.body.hasAttribute('data-theme') ? 'dark' : 'light',
                 bgSettings: { img: getComputedStyle(document.documentElement).getPropertyValue('--bg-img'), blur: document.getElementById('set-blur').value, bright: document.getElementById('set-bright').value }
             };
@@ -491,6 +643,7 @@
                 const p = JSON.parse(saved);
                 tables = p.tables || {}; tableBooked = p.tableBooked || {}; tableCount = p.tableCount || 12;
                 menuData = p.menuData || menuData; config = p.config || config; saleHistory = p.saleHistory || [];
+                correctPass = p.correctPass || "0000"; // ໂຫຼດລະຫັດຜ່ານ
                 isAutoSaveEnabled = p.isAutoSaveEnabled !== undefined ? p.isAutoSaveEnabled : true;
                 document.getElementById('autosave-toggle').checked = isAutoSaveEnabled;
                 if(p.theme === 'dark') { document.body.setAttribute('data-theme', 'dark'); document.getElementById('darkmode-toggle').checked = true; }
@@ -616,7 +769,7 @@
 
         function finalizePay() {
             const now = new Date();
-            const orderNo = "ORD-" + Math.floor(1000 + Math.random() * 9000); // ສ້າງເລກ Order ແບບ Random
+            const orderNo = "ORD-" + Math.floor(1000 + Math.random() * 9000);
             let total = tables[activeTbl].reduce((a,b)=>a+(b.price*b.qty), 0);
             let cash = (parseFloat(document.getElementById('pay-input').value) || 0) * 1000;
             
@@ -637,7 +790,6 @@
                 </tr>
             `).join('');
 
-            // ສ້າງໂຄງສ້າງໃບບິນໃໝ່
             receiptArea.innerHTML = `
                 <div class="receipt-header">
                     <img src="${config.logo}" class="receipt-logo" onerror="this.style.display='none'">
